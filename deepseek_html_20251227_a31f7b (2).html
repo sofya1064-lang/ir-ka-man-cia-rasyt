@@ -1,0 +1,2042 @@
+<!DOCTYPE html>
+<html lang="lt">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Klasiokų Sistema 2.0</title>
+    <style>
+        * { 
+            box-sizing: border-box; 
+            margin: 0; 
+            padding: 0;
+            -webkit-tap-highlight-color: transparent;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 15px;
+            color: #333;
+            overflow-x: hidden;
+        }
+        
+        .container {
+            background: white;
+            border-radius: 25px;
+            padding: 25px;
+            width: 100%;
+            max-width: 600px;
+            margin: 0 auto;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.3);
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        /* Ekranai */
+        .screen {
+            display: none;
+            animation: fadeIn 0.5s ease;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .screen.active {
+            display: block;
+        }
+        
+        /* Pagrindinis meniu */
+        .menu-screen h1 {
+            color: #667eea;
+            font-size: 2.2em;
+            margin-bottom: 15px;
+        }
+        
+        .menu-subtitle {
+            color: #666;
+            font-size: 1.1em;
+            margin-bottom: 30px;
+            padding: 0 10px;
+        }
+        
+        .player-info {
+            font-size: 1.3em;
+            color: #667eea;
+            margin-bottom: 30px;
+            padding: 15px;
+            background: #f0f7ff;
+            border-radius: 15px;
+            display: inline-block;
+        }
+        
+        .menu-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 20px;
+            margin: 30px 0;
+        }
+        
+        .menu-btn {
+            padding: 25px 20px;
+            background: white;
+            border: 3px solid;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 1.3em;
+            font-weight: bold;
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+        }
+        
+        .menu-btn:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 15px 35px rgba(0,0,0,0.2);
+        }
+        
+        .menu-btn:active {
+            transform: translateY(-4px);
+        }
+        
+        .btn-1 { border-color: #4CAF50; color: #4CAF50; }
+        .btn-2 { border-color: #2196F3; color: #2196F3; }
+        .btn-3 { border-color: #FF9800; color: #FF9800; }
+        .btn-4 { border-color: #9C27B0; color: #9C27B0; }
+        
+        .btn-1:hover { background: #4CAF50; color: white; }
+        .btn-2:hover { background: #2196F3; color: white; }
+        .btn-3:hover { background: #FF9800; color: white; }
+        .btn-4:hover { background: #9C27B0; color: white; }
+        
+        .btn-icon {
+            font-size: 2em;
+            margin-bottom: 10px;
+        }
+        
+        /* Pasirinkimo ekranas */
+        .selection-screen h1 {
+            color: #667eea;
+            font-size: 2em;
+            margin-bottom: 15px;
+        }
+        
+        .classmates-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+            margin: 25px 0;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 20px;
+            border: 2px solid #e9ecef;
+        }
+        
+        .classmate-btn {
+            padding: 20px 10px;
+            background: white;
+            border: 2px solid #667eea;
+            border-radius: 15px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 1em;
+            font-weight: bold;
+            color: #333;
+        }
+        
+        .classmate-btn.boy {
+            border-color: #2196F3;
+            color: #2196F3;
+        }
+        
+        .classmate-btn.girl {
+            border-color: #E91E63;
+            color: #E91E63;
+        }
+        
+        .classmate-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        
+        .classmate-btn.selected {
+            color: white;
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+        
+        .classmate-btn.boy.selected {
+            background: #2196F3;
+            border-color: #0d8bf2;
+        }
+        
+        .classmate-btn.girl.selected {
+            background: #E91E63;
+            border-color: #d81b60;
+        }
+        
+        .back-btn {
+            background: #666;
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            font-size: 1.1em;
+            border-radius: 15px;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-top: 20px;
+            width: 100%;
+            max-width: 200px;
+        }
+        
+        .back-btn:hover {
+            background: #555;
+            transform: translateY(-3px);
+        }
+        
+        /* MODULIS 1: Charakterio vertinimas */
+        .rating-screen h2 {
+            color: #4CAF50;
+            font-size: 1.8em;
+            margin-bottom: 10px;
+        }
+        
+        .rating-info {
+            font-size: 1.1em;
+            color: #666;
+            margin-bottom: 25px;
+            padding: 15px;
+            background: #f0f9f0;
+            border-radius: 15px;
+        }
+        
+        .classmate-to-rate {
+            margin: 25px 0;
+            padding: 25px;
+            background: linear-gradient(135deg, #f8f9fa, #e9ecef);
+            border-radius: 20px;
+            border: 3px solid #dee2e6;
+        }
+        
+        .rate-name {
+            font-size: 2em;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 20px;
+        }
+        
+        .rate-gender {
+            font-size: 1.2em;
+            color: #666;
+            margin-bottom: 25px;
+        }
+        
+        .rating-input-container {
+            margin: 25px 0;
+        }
+        
+        .rating-label {
+            font-size: 1.2em;
+            color: #555;
+            margin-bottom: 15px;
+            display: block;
+        }
+        
+        .rating-input {
+            width: 200px;
+            padding: 20px;
+            font-size: 2em;
+            text-align: center;
+            border: 3px solid #4CAF50;
+            border-radius: 15px;
+            margin-bottom: 15px;
+        }
+        
+        .rating-input:focus {
+            outline: none;
+            border-color: #2E7D32;
+            box-shadow: 0 0 20px rgba(76, 175, 80, 0.3);
+        }
+        
+        .rating-hint {
+            font-size: 0.9em;
+            color: #888;
+            margin-top: 10px;
+        }
+        
+        .rating-error {
+            color: #f44336;
+            margin-top: 10px;
+            display: none;
+        }
+        
+        .rate-btn {
+            background: linear-gradient(135deg, #4CAF50, #2E7D32);
+            color: white;
+            border: none;
+            padding: 20px 40px;
+            font-size: 1.3em;
+            border-radius: 15px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: bold;
+            margin-top: 20px;
+            box-shadow: 0 10px 25px rgba(76, 175, 80, 0.4);
+        }
+        
+        .rate-btn:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 35px rgba(76, 175, 80, 0.6);
+        }
+        
+        .progress-container {
+            margin: 25px 0;
+        }
+        
+        .progress-text {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 12px;
+            font-size: 1em;
+            color: #666;
+        }
+        
+        .progress-bar {
+            height: 12px;
+            background: #e0e0e0;
+            border-radius: 6px;
+            overflow: hidden;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #4CAF50, #8BC34A);
+            width: 0%;
+            transition: width 0.5s;
+        }
+        
+        /* MODULIS 2: Naujas reitingavimas - 10 random klasiokų */
+        .new-ranking-screen h2 {
+            color: #2196F3;
+            font-size: 1.8em;
+            margin-bottom: 15px;
+        }
+        
+        .new-ranking-instruction {
+            font-size: 1.1em;
+            color: #666;
+            margin-bottom: 25px;
+            padding: 15px;
+            background: #f0f7ff;
+            border-radius: 15px;
+            text-align: left;
+            line-height: 1.5;
+        }
+        
+        .ranking-game-container {
+            display: flex;
+            flex-direction: column;
+            gap: 25px;
+            margin: 25px 0;
+        }
+        
+        .current-classmate {
+            padding: 25px;
+            background: linear-gradient(135deg, #2196F3, #0d8bf2);
+            border-radius: 20px;
+            color: white;
+            box-shadow: 0 10px 30px rgba(33, 150, 243, 0.4);
+        }
+        
+        .current-classmate-name {
+            font-size: 2.2em;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+        
+        .current-classmate-gender {
+            font-size: 1.2em;
+            opacity: 0.9;
+        }
+        
+        .position-selector {
+            padding: 25px;
+            background: #f8f9fa;
+            border-radius: 20px;
+            border: 3px solid #dee2e6;
+        }
+        
+        .position-title {
+            font-size: 1.3em;
+            color: #555;
+            margin-bottom: 20px;
+            font-weight: bold;
+        }
+        
+        .position-buttons {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 10px;
+        }
+        
+        .position-btn {
+            padding: 20px 10px;
+            background: white;
+            border: 2px solid #2196F3;
+            border-radius: 15px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 1.2em;
+            font-weight: bold;
+            color: #333;
+        }
+        
+        .position-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(33, 150, 243, 0.2);
+            background: #E3F2FD;
+        }
+        
+        .position-btn.occupied {
+            background: #FFCDD2;
+            border-color: #f44336;
+            color: #b71c1c;
+            cursor: not-allowed;
+        }
+        
+        .position-btn.selected {
+            background: #2196F3;
+            color: white;
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(33, 150, 243, 0.4);
+        }
+        
+        .current-ranking {
+            padding: 25px;
+            background: #fff8e1;
+            border-radius: 20px;
+            border: 3px solid #ffd54f;
+        }
+        
+        .ranking-title {
+            font-size: 1.3em;
+            color: #856404;
+            margin-bottom: 20px;
+            font-weight: bold;
+        }
+        
+        .ranking-slots {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        
+        .ranking-slot {
+            display: flex;
+            align-items: center;
+            padding: 15px;
+            background: white;
+            border-radius: 12px;
+            border: 2px solid #ffeaa7;
+            min-height: 60px;
+        }
+        
+        .slot-number {
+            width: 40px;
+            height: 40px;
+            background: #ffd54f;
+            color: #856404;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            margin-right: 15px;
+            flex-shrink: 0;
+        }
+        
+        .slot-name {
+            font-size: 1.2em;
+            color: #333;
+            font-weight: bold;
+        }
+        
+        .slot-empty {
+            color: #aaa;
+            font-style: italic;
+        }
+        
+        .rank-confirm-btn {
+            background: linear-gradient(135deg, #2196F3, #0d8bf2);
+            color: white;
+            border: none;
+            padding: 20px 40px;
+            font-size: 1.3em;
+            border-radius: 15px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: bold;
+            margin-top: 10px;
+            box-shadow: 0 10px 25px rgba(33, 150, 243, 0.4);
+        }
+        
+        .rank-confirm-btn:hover:not(:disabled) {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 35px rgba(33, 150, 243, 0.6);
+        }
+        
+        .rank-confirm-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none !important;
+        }
+        
+        /* MODULIS 3: Klausimų žaidimas */
+        .questions-screen h2 {
+            color: #FF9800;
+            font-size: 1.8em;
+            margin-bottom: 15px;
+        }
+        
+        .question-container {
+            margin: 25px 0;
+            padding: 25px;
+            background: linear-gradient(135deg, #f8f9fa, #e9ecef);
+            border-radius: 20px;
+            border: 3px solid #dee2e6;
+        }
+        
+        .question-text {
+            font-size: 1.4em;
+            color: #333;
+            margin-bottom: 30px;
+            line-height: 1.4;
+        }
+        
+        .question-options {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            margin: 25px 0;
+        }
+        
+        .option-btn {
+            padding: 25px 20px;
+            background: white;
+            border: 3px solid #FF9800;
+            border-radius: 15px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 1.2em;
+            font-weight: bold;
+            color: #333;
+        }
+        
+        .option-btn:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(255, 152, 0, 0.2);
+            background: #FFF3E0;
+        }
+        
+        .option-btn.selected {
+            background: #FF9800;
+            color: white;
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(255, 152, 0, 0.4);
+        }
+        
+        .next-question-btn {
+            background: linear-gradient(135deg, #FF9800, #F57C00);
+            color: white;
+            border: none;
+            padding: 20px 40px;
+            font-size: 1.3em;
+            border-radius: 15px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: bold;
+            margin-top: 25px;
+            box-shadow: 0 10px 25px rgba(255, 152, 0, 0.4);
+        }
+        
+        .next-question-btn:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 35px rgba(255, 152, 0, 0.6);
+        }
+        
+        /* MODULIS 4: Rezultatai */
+        .results-screen h2 {
+            color: #9C27B0;
+            font-size: 1.8em;
+            margin-bottom: 15px;
+        }
+        
+        .results-subtitle {
+            font-size: 1.1em;
+            color: #666;
+            margin-bottom: 25px;
+        }
+        
+        .results-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin: 25px 0;
+        }
+        
+        .result-classmate-btn {
+            padding: 20px 10px;
+            background: white;
+            border: 2px solid #9C27B0;
+            border-radius: 15px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 1em;
+            font-weight: bold;
+            color: #333;
+        }
+        
+        .result-classmate-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(156, 39, 176, 0.2);
+        }
+        
+        .detailed-results {
+            margin-top: 30px;
+            text-align: left;
+        }
+        
+        .results-section {
+            background: white;
+            padding: 25px;
+            margin: 20px 0;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+            border: 2px solid;
+        }
+        
+        .character-section {
+            border-color: #4CAF50;
+            background: linear-gradient(135deg, #f0f9f0, #e8f5e9);
+        }
+        
+        .ranking-section {
+            border-color: #2196F3;
+            background: linear-gradient(135deg, #f0f7ff, #e3f2fd);
+        }
+        
+        .questions-section {
+            border-color: #FF9800;
+            background: linear-gradient(135deg, #fff8e1, #fff3e0);
+        }
+        
+        .section-title {
+            font-size: 1.4em;
+            color: #444;
+            margin-bottom: 20px;
+            font-weight: bold;
+        }
+        
+        .character-scores {
+            margin: 15px 0;
+        }
+        
+        .character-score-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 12px 0;
+            border-bottom: 1px solid #eee;
+            font-size: 1em;
+            color: #555;
+        }
+        
+        .character-score-item:last-child {
+            border-bottom: none;
+        }
+        
+        .ranking-list {
+            margin: 15px 0;
+        }
+        
+        .ranking-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 12px 0;
+            border-bottom: 1px solid #eee;
+            font-size: 1em;
+            color: #555;
+        }
+        
+        .ranking-number {
+            background: #2196F3;
+            color: white;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 0.9em;
+        }
+        
+        .questions-list {
+            margin: 15px 0;
+        }
+        
+        .question-item {
+            padding: 15px 0;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .question-item:last-child {
+            border-bottom: none;
+        }
+        
+        .question-q {
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 8px;
+        }
+        
+        .question-answer {
+            color: #4CAF50;
+            font-weight: bold;
+        }
+        
+        .stats-container {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin-top: 20px;
+        }
+        
+        .stat-box {
+            background: white;
+            padding: 20px;
+            border-radius: 15px;
+            text-align: center;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+            border: 1px solid #eee;
+        }
+        
+        .stat-value {
+            font-size: 1.8em;
+            font-weight: bold;
+            color: #9C27B0;
+            margin: 10px 0;
+        }
+        
+        .stat-label {
+            font-size: 0.9em;
+            color: #666;
+        }
+        
+        /* Footer */
+        .footer {
+            margin-top: 30px;
+            color: #888;
+            font-size: 0.85em;
+            padding-top: 20px;
+            border-top: 2px solid #f0f0f0;
+        }
+        
+        /* Mobile optimizations */
+        @media (max-width: 480px) {
+            .container {
+                padding: 20px;
+                border-radius: 20px;
+            }
+            
+            .menu-screen h1 {
+                font-size: 1.8em;
+            }
+            
+            .menu-btn {
+                padding: 20px 15px;
+                font-size: 1.1em;
+            }
+            
+            .classmates-grid, .results-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            .rate-name {
+                font-size: 1.7em;
+            }
+            
+            .rating-input {
+                width: 150px;
+                padding: 15px;
+                font-size: 1.7em;
+            }
+            
+            .position-buttons {
+                grid-template-columns: repeat(3, 1fr);
+            }
+            
+            .current-classmate-name {
+                font-size: 1.8em;
+            }
+            
+            .question-text {
+                font-size: 1.2em;
+            }
+        }
+        
+        @media (max-width: 360px) {
+            .classmates-grid, .results-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .menu-btn {
+                padding: 18px 12px;
+                font-size: 1em;
+            }
+            
+            .position-buttons {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Pasirinkimo ekranas -->
+        <div class="screen selection-screen active">
+            <h1>Klasiokų Sistema 2.0</h1>
+            <p class="menu-subtitle">Pasirink save iš sąrašo:</p>
+            
+            <div class="classmates-grid" id="classmatesGrid">
+                <!-- Vardai bus sugeneruoti -->
+            </div>
+            
+            <button class="back-btn" onclick="backToMenu()" style="display: none;">
+                ← Grįžti
+            </button>
+        </div>
+        
+        <!-- Pagrindinis meniu -->
+        <div class="screen menu-screen">
+            <h1>Klasiokų Sistema 2.0</h1>
+            <div class="player-info">
+                Žaidėjas: <strong id="menuPlayerName">...</strong>
+            </div>
+            
+            <div class="menu-grid">
+                <button class="menu-btn btn-1" onclick="startModule(1)">
+                    <div class="btn-icon">👤</div>
+                    <div>Charakterio vertinimas</div>
+                    <div style="font-size: 0.9em; font-weight: normal; margin-top: 5px;">
+                        Įvertink visus klasiokus 0-100
+                    </div>
+                </button>
+                
+                <button class="menu-btn btn-2" onclick="startModule(2)">
+                    <div class="btn-icon">📊</div>
+                    <div>TOP 10 Reitingavimas</div>
+                    <div style="font-size: 0.9em; font-weight: normal; margin-top: 5px;">
+                        Išrikiuok 10 atsitiktinių klasiokų
+                    </div>
+                </button>
+                
+                <button class="menu-btn btn-3" onclick="startModule(3)">
+                    <div class="btn-icon">❓</div>
+                    <div>Klausimų žaidimas</div>
+                    <div style="font-size: 0.9em; font-weight: normal; margin-top: 5px;">
+                        10 klausimų, renkiesi tarp 2 klasiokų
+                    </div>
+                </button>
+                
+                <button class="menu-btn btn-4" onclick="startModule(4)">
+                    <div class="btn-icon">📋</div>
+                    <div>Rezultatai</div>
+                    <div style="font-size: 0.9em; font-weight: normal; margin-top: 5px;">
+                        Peržiūrėk visus duomenis apie klasiokus
+                    </div>
+                </button>
+            </div>
+            
+            <button class="back-btn" onclick="backToSelection()">
+                ← Pasirinkti kitą žaidėją
+            </button>
+            
+            <div class="footer">
+                4 atnaujinti moduliai | Kartokite kiek norite kartų
+            </div>
+        </div>
+        
+        <!-- MODULIS 1: Charakterio vertinimas -->
+        <div class="screen rating-screen">
+            <h2>👤 Charakterio vertinimas</h2>
+            <div class="player-info">
+                Žaidėjas: <strong id="ratingPlayerName">...</strong>
+            </div>
+            
+            <div class="rating-info" id="ratingInfo">
+                Įvertink šį klasioką skaičiumi nuo 0 iki 100:
+            </div>
+            
+            <div class="classmate-to-rate" id="classmateToRate">
+                <!-- Čia bus klasiokas kurį reikia įvertinti -->
+            </div>
+            
+            <div class="rating-input-container">
+                <label class="rating-label" for="ratingInput">Įveskite įvertinimą (0-100):</label>
+                <input type="number" id="ratingInput" class="rating-input" min="0" max="100" 
+                       placeholder="0-100" onkeyup="validateRating()">
+                <div class="rating-error" id="ratingError">
+                    ❌ Įveskite skaičių nuo 0 iki 100!
+                </div>
+                <div class="rating-hint">
+                    0 = labai blogai, 50 = vidutiniškai, 100 = labai gerai
+                </div>
+            </div>
+            
+            <div class="progress-container">
+                <div class="progress-text">
+                    <span id="ratedCount">0</span> iš <span id="totalToRate">23</span> įvertinta
+                </div>
+                <div class="progress-bar">
+                    <div class="progress-fill" id="ratingProgress"></div>
+                </div>
+            </div>
+            
+            <button class="rate-btn" id="rateBtn" onclick="submitRating()">
+                Įrašyti ir tęsti →
+            </button>
+            
+            <button class="back-btn" onclick="backToMenu()" style="margin-top: 15px;">
+                ← Grįžti į meniu
+            </button>
+        </div>
+        
+        <!-- MODULIS 2: Naujas TOP 10 reitingavimas -->
+        <div class="screen new-ranking-screen">
+            <h2>📊 TOP 10 Reitingavimas</h2>
+            <div class="player-info">
+                Žaidėjas: <strong id="rankingPlayerName">...</strong>
+            </div>
+            
+            <div class="new-ranking-instruction">
+                <strong>📋 Kaip žaisti:</strong><br>
+                1. Sistema atsitiktinai parinko <strong>10 klasiokų</strong><br>
+                2. Kiekvieną klasioką turite pastatyti į <strong>1-10 vietą</strong><br>
+                3. <strong>1 vieta</strong> - geriausias, <strong>10 vieta</strong> - prasčiausias<br>
+                4. Nežinote, kurie klasiokai bus kiti!
+            </div>
+            
+            <div class="ranking-game-container">
+                <div class="current-classmate">
+                    <div class="current-classmate-name" id="currentClassmateName">...</div>
+                    <div class="current-classmate-gender" id="currentClassmateGender">...</div>
+                </div>
+                
+                <div class="position-selector">
+                    <div class="position-title">Kokią vietą skiriate šiam klasiokui? (1-10):</div>
+                    <div class="position-buttons" id="positionButtons">
+                        <!-- Pozicijų mygtukai bus čia -->
+                    </div>
+                </div>
+                
+                <div class="current-ranking">
+                    <div class="ranking-title">📝 Jūsų dabartinis reitingas:</div>
+                    <div class="ranking-slots" id="rankingSlots">
+                        <!-- Reitingo vietos bus čia -->
+                    </div>
+                </div>
+            </div>
+            
+            <button class="rank-confirm-btn" id="rankConfirmBtn" onclick="confirmPosition()" disabled>
+                Patvirtinti poziciją →
+            </button>
+            
+            <button class="back-btn" onclick="backToMenu()" style="margin-top: 15px;">
+                ← Grįžti į meniu
+            </button>
+        </div>
+        
+        <!-- MODULIS 3: Klausimų žaidimas -->
+        <div class="screen questions-screen">
+            <h2>❓ Klausimų žaidimas</h2>
+            <div class="player-info">
+                Žaidėjas: <strong id="questionsPlayerName">...</strong>
+            </div>
+            
+            <div class="progress-container">
+                <div class="progress-text">
+                    Klausimas: <span id="currentQuestionNum">1</span>/10
+                </div>
+                <div class="progress-bar">
+                    <div class="progress-fill" id="questionsProgress" style="background: linear-gradient(90deg, #FF9800, #FFB74D);"></div>
+                </div>
+            </div>
+            
+            <div class="question-container">
+                <div class="question-text" id="questionText">
+                    <!-- Klausimas bus čia -->
+                </div>
+                
+                <div class="question-options" id="questionOptions">
+                    <!-- Atsakymų variantai bus čia -->
+                </div>
+            </div>
+            
+            <button class="next-question-btn" id="nextQuestionBtn" onclick="nextQuestion()">
+                Kitas klausimas →
+            </button>
+            
+            <button class="back-btn" onclick="backToMenu()" style="margin-top: 15px;">
+                ← Grįžti į meniu
+            </button>
+        </div>
+        
+        <!-- MODULIS 4: Rezultatai -->
+        <div class="screen results-screen">
+            <h2>📋 Rezultatai</h2>
+            <div class="player-info">
+                Žaidėjas: <strong id="resultsPlayerName">...</strong>
+            </div>
+            
+            <div class="results-subtitle">
+                Pasirinkite klasioką, kurio duomenis norite peržiūrėti:
+            </div>
+            
+            <div class="results-grid" id="resultsGrid">
+                <!-- Klasiokų sąrašas bus čia -->
+            </div>
+            
+            <div class="detailed-results" id="detailedResults" style="display: none;">
+                <!-- Išsamūs rezultatai bus čia -->
+            </div>
+            
+            <button class="back-btn" onclick="backToMenu()">
+                ← Grįžti į meniu
+            </button>
+            
+            <div class="footer">
+                Peržiūrėkite visus savo ir kitų duomenis
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ====== KONFIGŪRACIJA ======
+        const KLASIOKAI = {
+            boys: ["Gustas", "Ąžuolas", "Aleksas", "Arminas", "Vėjas", "Erikas", 
+                   "Dovydas", "Jonas", "Saulius", "Titas", "Kornelijus", "Faustas", 
+                   "Markas G.", "Markas P."],
+            girls: ["Deimantė", "Vanessa P.", "Emilija", "Sofya", "Kamilė", 
+                    "Vanesa K.", "Gabija", "Julija", "Eva", "Melita"]
+        };
+        
+        const ALL_CLASSMATES = [...KLASIOKAI.boys, ...KLASIOKAI.girls];
+        
+        // Pilnas 200 klausimų bankas
+        const QUESTIONS_BANK = [
+            "Kas juokingesnis?",
+            "Kas protingesnis?",
+            "Su kuo labiau norėtum draugauti?",
+            "Kas draugiškesnis?",
+            "Kas atsakingesnis?",
+            "Kas linksmesnis?",
+            "Kas mandagesnis?",
+            "Su kuo geriau bendrauti?",
+            "Kas patikimesnis?",
+            "Kas pagalvojantis?",
+            "Kas nuoširdesnis?",
+            "Kas kantresnis?",
+            "Kas sąžiningesnis?",
+            "Kas atviresnis?",
+            "Kas ramesnis?",
+            "Kas užjaučiantis?",
+            "Kas drąsesnis?",
+            "Kas kūrybiškesnis?",
+            "Kas supratingesnis?",
+            "Kas pagarbesnis?",
+            "Kas šiltesnis?",
+            "Kas sąmojingesnis?",
+            "Kas taktiškesnis?",
+            "Kas optimistiškesnis?",
+            "Kas komunikabilenis?",
+            "Kas iniciatyvesnis?",
+            "Kas atidus kitiems?",
+            "Kas palaikantis sunkiais momentais?",
+            "Kas geriau laiko paslaptis?",
+            "Kas labiau įdomus pokalbiui?",
+            "Kas turi daugiau temų pokalbiams?",
+            "Kas geriau klauso?",
+            "Kas labiau motyvuojantis?",
+            "Kas geriau supranta kitus?",
+            "Kas mažiau pyksta?",
+            "Kas greičiau atleidžia?",
+            "Kas labiau atviras naujoms idėjoms?",
+            "Kas geriau dirba komandoje?",
+            "Kas greičiau prisitaiko?",
+            "Kas kūrybiškiau mąsto?",
+            "Kas turi daugiau fantazijos?",
+            "Kas labiau entuziastingas?",
+            "Kas geriau įvertina kitų nuomonę?",
+            "Kas mažiau konfliktinis?",
+            "Kas geriau kontroliuoja emocijas?",
+            "Kas labiau pasitikintis savimi?",
+            "Kas greičiau apsisprendžia?",
+            "Kas labiau nuoseklus?",
+            "Kas geriau planuoja?",
+            "Kas atidžiau atlieka darbus?",
+            "Kas labiau stengiasi?",
+            "Kas greičiau mokosi naujų dalykų?",
+            "Kas turi platesnius interesus?",
+            "Kas labiau smalsus?",
+            "Kas geriau paaiškina sudėtingus dalykus?",
+            "Kas turi daugiau žinių?",
+            "Kas labiau domisi pasauliu?",
+            "Kas geriau organizuoja?",
+            "Kas labiau tvarkingas?",
+            "Kas punktualesnis?",
+            "Kas atsakingesnis už žodį?",
+            "Kas labiau pasitikimas?",
+            "Kas geriau bendrauja su naujais žmonėmis?",
+            "Kas labiau užsimerkęs?",
+            "Kas turi daugiau šarmo?",
+            "Kas geriau šypsosi?",
+            "Kas labiau žavi?",
+            "Kas turi geresnį humoro jausmą?",
+            "Kas geriau anekdotus pasakoja?",
+            "Kas labiau linksina kitus?",
+            "Kas geriau įkvėpia?",
+            "Kas labiau motyvuoja?",
+            "Kas turi daugiau energijos?",
+            "Kas aktyvesnis?",
+            "Kas labiau sportiškas?",
+            "Kas geriau šoka?",
+            "Kas gerai dainuoja?",
+            "Kas turi gerą muzikinį skonį?",
+            "Kas geriau piešia?",
+            "Kas kūrybiškesnis meniškai?",
+            "Kas labiau mėgsta grožį?",
+            "Kas geriau mato detales?",
+            "Kas turi geresnę atmintį?",
+            "Kas greičiau atsimena?",
+            "Kas logiškiau mąsto?",
+            "Kas geriau sprendžia problemas?",
+            "Kas greičiau orientuojasi?",
+            "Kas turi geresnę erdvinę vaizduotę?",
+            "Kas geriau analizuoja?",
+            "Kas labiau kritiškas?",
+            "Kas geriau pastebi klaidas?",
+            "Kas atidžiau skaito?",
+            "Kas turi platesnį žodyną?",
+            "Kas gražiau kalba?",
+            "Kas geriau rašo?",
+            "Kas turi geresnį stilių?",
+            "Kas labiau madingas?",
+            "Kas geriau aprūpintas?",
+            "Kas tvarkingiau atrodo?",
+            "Kas turi geresnį stilių?",
+            "Kas labiau prižiūri savo išvaizdą?",
+            "Kas geriau puošiasi?",
+            "Kas turi geresnį skonį?",
+            "Kas labiau domisi grožiu?",
+            "Kas geriau mato spalvas?",
+            "Kas turi geresnį stilistinį jausmą?",
+            "Kas labiau kūrybiškas aprangos atžvilgiu?",
+            "Kas geriau derina spalvas?",
+            "Kas turi originalesnį stilių?",
+            "Kas labiau išsiskiria?",
+            "Kas geriau išreiškia save per aprangą?",
+            "Kas turi drąsesnį stilių?",
+            "Kas labiau seką madas?",
+            "Kas geriau supranta modą?",
+            "Kas turi savo unikalų stilių?",
+            "Kas labiau atspindi savo asmenybę per išvaizdą?",
+            "Kas geriau pasirenka dovanas?",
+            "Kas turi geresnį dovanų skonį?",
+            "Kas labiau dėmesingas kitų poreikiams?",
+            "Kas geriau supranta kitų norus?",
+            "Kas atidesnis mažoms detalėms?",
+            "Kas labiau pastebi pokyčius?",
+            "Kas geriau prisimena smulkmenas?",
+            "Kas turi geresnę stebėjimo gebėjimą?",
+            "Kas labiau smulkmeniškas?",
+            "Kas geriau suvokia subtilybes?",
+            "Kas atidžiau klauso?",
+            "Kas turi geresnį klausos gebėjimą?",
+            "Kas labiau įsiklauso?",
+            "Kas geriau supranta pogrindinius pokalbio sluoksnius?",
+            "Kas labiau jautrus kitų emocijoms?",
+            "Kas geriau atpažįsta kitų jausmus?",
+            "Kas turi geresnį emocinį intelektą?",
+            "Kas labiau empatiškas?",
+            "Kas geriau pataria?",
+            "Kas turi geresnį patarimo duodimo gebėjimą?",
+            "Kas labiau išmano žmones?",
+            "Kas geriau supranta žmonių charakterius?",
+            "Kas turi geresnę žmonių supratimą?",
+            "Kas labiau psichologiškai išmanantis?",
+            "Kas geriau numato kitų elgesį?",
+            "Kas turi geresnę socialinę intuiciją?",
+            "Kas labiau socialiai kompetentingas?",
+            "Kas geriau elgiasi socialinėse situacijose?",
+            "Kas turi geresnį socialinį jausmą?",
+            "Kas labiau žavi socialiniu atžvilgiu?",
+            "Kas geriau užmezga kontaktus?",
+            "Kas turi geresnį bendravimo talentą?",
+            "Kas labiau patrauklus bendraujant?",
+            "Kas geriau palaiko pokalbį?",
+            "Kas turi daugiau pokalbio temų?",
+            "Kas labiau įdomus bendraujant?",
+            "Kas geriau pasakoja istorijas?",
+            "Kas turi geresnį pasakojimo talentą?",
+            "Kas labiau įtaigus pasakojimuose?",
+            "Kas geriau sukuria įtampą istorijose?",
+            "Kas turi geresnę vaizduotę pasakojant?",
+            "Kas labiau kūrybiškas pasakojimuose?",
+            "Kas geriau improvizuoja?",
+            "Kas turi geresnį improvizacijos talentą?",
+            "Kas labiau greitas mąstymu?",
+            "Kas geriau reaguoja netikėtose situacijose?",
+            "Kas turi geresnį greito reagavimo gebėjimą?",
+            "Kas labiau išradingas?",
+            "Kas geriau išeina iš sudėtingų situacijų?",
+            "Kas turi geresnį problemų sprendimo gebėjimą?",
+            "Kas labiau išradingas sprendžiant problemas?",
+            "Kas geriau prisitaiko prie pokyčių?",
+            "Kas turi geresnį adaptyvumą?",
+            "Kas labiau lankstus?",
+            "Kas geriau dirba pokyčių sąlygomis?",
+            "Kas turi geresnį pokyčių valdymą?",
+            "Kas labiau atviras pokyčiams?",
+            "Kas geriau priima naujoves?",
+            "Kas turi geresnį naujovių priėmimą?",
+            "Kas labiau žingeidus?",
+            "Kas geriau išbando naujus dalykus?",
+            "Kas turi drąsos eksperimentuoti?",
+            "Kas labiau mėgsta iššūkius?",
+            "Kas geriau susidoroja su iššūkiais?",
+            "Kas turi geresnį iššūkių priėmimą?",
+            "Kas labiau varomas iššūkių?",
+            "Kas geriau pasiekia tikslus?",
+            "Kas turi geresnį tikslų pasiekimą?",
+            "Kas labiau motyvuotas?",
+            "Kas geriau išlaiko motyvaciją?",
+            "Kas turi geresnį atkaklumą?",
+            "Kas labiau atkaklus?",
+            "Kas geriau įveikia kliūtis?",
+            "Kas turi geresnį atsparumą stresui?",
+            "Kas labiau atsparus stresui?",
+            "Kas geriau valdo stresą?",
+            "Kas turi geresnį stresvaldymą?",
+            "Kas labiau ramus sunkiose situacijose?",
+            "Kas geriau išlaiko ramybę?",
+            "Kas turi geresnį savikontrolę?",
+            "Kas labiau savimi valdantis?",
+            "Kas geriau kontroliuoja savo emocijas?",
+            "Kas turi geresnį emocinį valdymą?",
+            "Kas labiau subalansuotas emociškai?",
+            "Kas geriau išreiškia emocijas?",
+            "Kas turi geresnį emocinį išreiškimo gebėjimą?",
+            "Kas labiau atviras savo jausmams?",
+            "Kas geriau komunikuoja savo jausmus?",
+            "Kas turi geresnį emocinį komunikavimą?",
+            "Kas labiau autentiškas?",
+            "Kas geriau išreiškia savo tikrąją asmenybę?",
+            "Kas turi geresnį savęs išreiškimo gebėjimą?",
+            "Kas labiau nuoširdus?",
+            "Kas geriau mato save realiai?",
+            "Kas turi geresnį savęs supratimą?",
+            "Kas labiau savimi pasitikintis?",
+            "Kas geriau žino savo stipriąsias puses?",
+            "Kas turi geresnį savęs pažinimą?"
+        ];
+        
+        // ====== GLOBALŪS KINTAMIEJAI ======
+        let currentPlayer = "";
+        let currentModule = 0;
+        
+        // Visų žaidėjų duomenys
+        let allPlayersData = JSON.parse(localStorage.getItem('classSystemData2')) || {};
+        
+        // Dabartinio žaidėjo duomenys
+        let currentPlayerData = {
+            characterRatings: {},
+            top10Rankings: [], // {sessionId: "...", classmates: [...], positions: [...]}
+            questionAnswers: [],
+            stats: { avgGirls: 0, avgBoys: 0, avgAll: 0, totalRated: 0 }
+        };
+        
+        // Modulio 1 kintamieji
+        let module1Data = {
+            remainingToRate: [],
+            currentIndex: 0,
+            sessionRatings: {} // Laikini įvertinimai šiai sesijai
+        };
+        
+        // Modulio 2 kintamieji - TOP 10 reitingavimas
+        let module2Data = {
+            selectedClassmates: [],
+            currentClassmateIndex: 0,
+            positions: Array(10).fill(null),
+            sessionId: Date.now().toString()
+        };
+        
+        // Modulio 3 kintamieji
+        let module3Data = {
+            selectedQuestions: [],
+            currentQuestionIndex: 0,
+            currentAnswer: null,
+            sessionAnswers: [] // Laikini atsakymai šiai sesijai
+        };
+
+        // ====== 1. INICIALIZAVIMAS ======
+        function initSelectionScreen() {
+            const container = document.getElementById('classmatesGrid');
+            container.innerHTML = '';
+            
+            const sortedClassmates = [...ALL_CLASSMATES].sort((a, b) => a.localeCompare(b));
+            
+            sortedClassmates.forEach(name => {
+                const isBoy = KLASIOKAI.boys.includes(name);
+                const btn = document.createElement('button');
+                btn.className = `classmate-btn ${isBoy ? 'boy' : 'girl'}`;
+                btn.textContent = name;
+                btn.onclick = () => selectPlayer(name, btn);
+                container.appendChild(btn);
+            });
+        }
+        
+        function selectPlayer(name, button) {
+            document.querySelectorAll('.classmate-btn').forEach(btn => {
+                btn.classList.remove('selected');
+            });
+            
+            button.classList.add('selected');
+            currentPlayer = name;
+            
+            // Sukurti žaidėjo duomenis, jei dar nėra
+            if (!allPlayersData[currentPlayer]) {
+                allPlayersData[currentPlayer] = {
+                    characterRatings: {},
+                    top10Rankings: [],
+                    questionAnswers: [],
+                    stats: { avgGirls: 0, avgBoys: 0, avgAll: 0, totalRated: 0 }
+                };
+                localStorage.setItem('classSystemData2', JSON.stringify(allPlayersData));
+            }
+            
+            // Užkrauti dabartinio žaidėjo duomenis
+            currentPlayerData = allPlayersData[currentPlayer];
+            
+            // Perjungti į meniu
+            switchScreen('menu-screen');
+            document.getElementById('menuPlayerName').textContent = currentPlayer;
+        }
+        
+        // ====== 2. MODULIO VALDYMAS ======
+        function startModule(moduleNumber) {
+            currentModule = moduleNumber;
+            
+            switch(moduleNumber) {
+                case 1:
+                    startModule1();
+                    break;
+                case 2:
+                    startModule2();
+                    break;
+                case 3:
+                    startModule3();
+                    break;
+                case 4:
+                    startModule4();
+                    break;
+            }
+        }
+        
+        function backToMenu() {
+            switchScreen('menu-screen');
+        }
+        
+        function backToSelection() {
+            switchScreen('selection-screen');
+        }
+        
+        // ====== 3. MODULIS 1: CHARAKTERIO VERTINIMAS ======
+        function startModule1() {
+            switchScreen('rating-screen');
+            document.getElementById('ratingPlayerName').textContent = currentPlayer;
+            
+            // Inicializuoti duomenis naujai sesijai
+            module1Data = {
+                remainingToRate: [],
+                currentIndex: 0,
+                sessionRatings: {}
+            };
+            
+            // Parinkti visus klasiokus (išskyrus save) kiekvieną kartą
+            module1Data.remainingToRate = ALL_CLASSMATES.filter(name => name !== currentPlayer);
+            
+            showNextToRate();
+        }
+        
+        function showNextToRate() {
+            if (module1Data.currentIndex >= module1Data.remainingToRate.length) {
+                // Visi klasiokai šioje sesijoje įvertinti - baigti sesiją
+                finishRatingSession();
+                return;
+            }
+            
+            const classmate = module1Data.remainingToRate[module1Data.currentIndex];
+            const isBoy = KLASIOKAI.boys.includes(classmate);
+            
+            document.getElementById('classmateToRate').innerHTML = `
+                <div class="rate-name">${classmate}</div>
+                <div class="rate-gender">${isBoy ? '👦 Berniukas' : '👧 Mergaitė'}</div>
+            `;
+            
+            document.getElementById('ratingInfo').textContent = 
+                `Įvertinkite ${classmate} skaičiumi nuo 0 iki 100:`;
+            
+            // Atnaujinti progresą
+            const progress = (module1Data.currentIndex / module1Data.remainingToRate.length) * 100;
+            
+            document.getElementById('ratedCount').textContent = module1Data.currentIndex;
+            document.getElementById('totalToRate').textContent = module1Data.remainingToRate.length;
+            document.getElementById('ratingProgress').style.width = `${progress}%`;
+            
+            // Išvalyti įvestį
+            document.getElementById('ratingInput').value = '';
+            document.getElementById('ratingError').style.display = 'none';
+            document.getElementById('rateBtn').disabled = true;
+        }
+        
+        function validateRating() {
+            const input = document.getElementById('ratingInput');
+            const value = parseInt(input.value);
+            const error = document.getElementById('ratingError');
+            const btn = document.getElementById('rateBtn');
+            
+            if (isNaN(value) || value < 0 || value > 100) {
+                error.style.display = 'block';
+                btn.disabled = true;
+            } else {
+                error.style.display = 'none';
+                btn.disabled = false;
+            }
+        }
+        
+        function submitRating() {
+            const input = document.getElementById('ratingInput');
+            const value = parseInt(input.value);
+            const classmate = module1Data.remainingToRate[module1Data.currentIndex];
+            
+            if (isNaN(value) || value < 0 || value > 100) {
+                document.getElementById('ratingError').style.display = 'block';
+                return;
+            }
+            
+            // Įrašyti įvertinimą į sesijos duomenis
+            module1Data.sessionRatings[classmate] = value;
+            
+            // Perkelti į kitą klasioką
+            module1Data.currentIndex++;
+            
+            // Jei tai paskutinis klasiokas, baigti sesiją
+            if (module1Data.currentIndex >= module1Data.remainingToRate.length) {
+                finishRatingSession();
+            } else {
+                showNextToRate();
+            }
+        }
+        
+        function finishRatingSession() {
+            // Išsaugoti visus šios sesijos įvertinimus
+            Object.assign(currentPlayerData.characterRatings, module1Data.sessionRatings);
+            
+            // Perskaičiuoti statistiką
+            calculateStats();
+            
+            // Išsaugoti duomenis
+            allPlayersData[currentPlayer] = currentPlayerData;
+            localStorage.setItem('classSystemData2', JSON.stringify(allPlayersData));
+            
+            // Rodyti baigimo pranešimą
+            document.getElementById('ratingInfo').innerHTML = `
+                ✅ Sesija baigta!<br>
+                Įvertinote ${Object.keys(module1Data.sessionRatings).length} klasiokų.<br>
+                Galite kartoti šį modulį kiek norite kartų.
+            `;
+            
+            document.getElementById('classmateToRate').innerHTML = `
+                <div style="font-size: 1.5em; color: #4CAF50; margin: 20px 0;">
+                    ✅ Charakterio vertinimo sesija baigta!
+                </div>
+                <div style="color: #666; margin: 10px 0;">
+                    <button class="back-btn" onclick="startModule1()" style="margin: 10px; background: #4CAF50;">
+                        🔄 Kartoti vertinimą
+                    </button>
+                </div>
+            `;
+            
+            document.getElementById('ratingInput').style.display = 'none';
+            document.getElementById('rateBtn').style.display = 'none';
+            document.getElementById('ratingProgress').style.width = '100%';
+        }
+        
+        function calculateStats() {
+            const ratings = currentPlayerData.characterRatings;
+            const girls = Object.entries(ratings)
+                .filter(([name]) => KLASIOKAI.girls.includes(name))
+                .map(([, score]) => score);
+            
+            const boys = Object.entries(ratings)
+                .filter(([name]) => KLASIOKAI.boys.includes(name))
+                .map(([, score]) => score);
+            
+            const all = Object.values(ratings);
+            
+            currentPlayerData.stats = {
+                avgGirls: girls.length > 0 ? (girls.reduce((a, b) => a + b, 0) / girls.length).toFixed(1) : 0,
+                avgBoys: boys.length > 0 ? (boys.reduce((a, b) => a + b, 0) / boys.length).toFixed(1) : 0,
+                avgAll: all.length > 0 ? (all.reduce((a, b) => a + b, 0) / all.length).toFixed(1) : 0,
+                totalRated: all.length
+            };
+            
+            allPlayersData[currentPlayer] = currentPlayerData;
+            localStorage.setItem('classSystemData2', JSON.stringify(allPlayersData));
+        }
+        
+        // ====== 4. MODULIS 2: NAUJAS TOP 10 REITINGAVIMAS ======
+        function startModule2() {
+            switchScreen('new-ranking-screen');
+            document.getElementById('rankingPlayerName').textContent = currentPlayer;
+            
+            // Inicializuoti duomenis
+            module2Data = {
+                selectedClassmates: [],
+                currentClassmateIndex: 0,
+                positions: Array(10).fill(null),
+                sessionId: Date.now().toString()
+            };
+            
+            // Atsitiktinai parinkti 10 skirtingų klasiokų (išskyrus save)
+            const availableClassmates = ALL_CLASSMATES.filter(name => name !== currentPlayer);
+            
+            for (let i = 0; i < 10; i++) {
+                if (availableClassmates.length === 0) break;
+                const randomIndex = Math.floor(Math.random() * availableClassmates.length);
+                module2Data.selectedClassmates.push(availableClassmates[randomIndex]);
+                availableClassmates.splice(randomIndex, 1);
+            }
+            
+            // Sukurti pozicijų mygtukus
+            createPositionButtons();
+            
+            // Atnaujinti reitingo lentelę
+            updateRankingSlots();
+            
+            // Rodyti pirmą klasioką
+            showNextClassmate();
+        }
+        
+        function createPositionButtons() {
+            const container = document.getElementById('positionButtons');
+            container.innerHTML = '';
+            
+            for (let i = 1; i <= 10; i++) {
+                const btn = document.createElement('button');
+                btn.className = 'position-btn';
+                btn.textContent = i;
+                btn.dataset.position = i;
+                btn.onclick = () => selectPosition(i, btn);
+                container.appendChild(btn);
+            }
+            
+            // Atnaujinti užimtas pozicijas
+            updatePositionButtons();
+        }
+        
+        function selectPosition(position, button) {
+            // Išvalyti visų mygtukų pasirinkimą
+            document.querySelectorAll('.position-btn').forEach(btn => {
+                btn.classList.remove('selected');
+            });
+            
+            // Pažymėti pasirinktą poziciją
+            button.classList.add('selected');
+            
+            // Aktyvuoti patvirtinimo mygtuką
+            document.getElementById('rankConfirmBtn').disabled = false;
+        }
+        
+        function updatePositionButtons() {
+            document.querySelectorAll('.position-btn').forEach(btn => {
+                const position = parseInt(btn.dataset.position);
+                if (module2Data.positions[position - 1] !== null) {
+                    btn.classList.add('occupied');
+                    btn.disabled = true;
+                } else {
+                    btn.classList.remove('occupied');
+                    btn.disabled = false;
+                }
+            });
+        }
+        
+        function updateRankingSlots() {
+            const container = document.getElementById('rankingSlots');
+            container.innerHTML = '';
+            
+            for (let i = 0; i < 10; i++) {
+                const slot = document.createElement('div');
+                slot.className = 'ranking-slot';
+                
+                const number = document.createElement('div');
+                number.className = 'slot-number';
+                number.textContent = i + 1;
+                
+                const name = document.createElement('div');
+                name.className = 'slot-name';
+                
+                if (module2Data.positions[i]) {
+                    name.textContent = module2Data.positions[i];
+                    name.classList.remove('slot-empty');
+                } else {
+                    name.textContent = '(laisva vieta)';
+                    name.classList.add('slot-empty');
+                }
+                
+                slot.appendChild(number);
+                slot.appendChild(name);
+                container.appendChild(slot);
+            }
+        }
+        
+        function showNextClassmate() {
+            if (module2Data.currentClassmateIndex >= module2Data.selectedClassmates.length) {
+                // Visi klasiokai sudėti - baigti žaidimą
+                finishRankingGame();
+                return;
+            }
+            
+            const classmate = module2Data.selectedClassmates[module2Data.currentClassmateIndex];
+            const isBoy = KLASIOKAI.boys.includes(classmate);
+            
+            document.getElementById('currentClassmateName').textContent = classmate;
+            document.getElementById('currentClassmateGender').textContent = 
+                isBoy ? '👦 Berniukas' : '👧 Mergaitė';
+            
+            // Išvalyti pasirinkimą
+            document.querySelectorAll('.position-btn').forEach(btn => {
+                btn.classList.remove('selected');
+            });
+            document.getElementById('rankConfirmBtn').disabled = true;
+            
+            // Atnaujinti užimtas pozicijas
+            updatePositionButtons();
+        }
+        
+        function confirmPosition() {
+            const selectedBtn = document.querySelector('.position-btn.selected');
+            if (!selectedBtn) return;
+            
+            const position = parseInt(selectedBtn.dataset.position);
+            const classmate = module2Data.selectedClassmates[module2Data.currentClassmateIndex];
+            
+            // Įrašyti klasioką į poziciją
+            module2Data.positions[position - 1] = classmate;
+            
+            // Perkelti į kitą klasioką
+            module2Data.currentClassmateIndex++;
+            
+            // Atnaujinti reitingo lentelę
+            updateRankingSlots();
+            
+            // Rodyti kitą klasioką arba baigti
+            if (module2Data.currentClassmateIndex >= module2Data.selectedClassmates.length) {
+                // Visi klasiokai sudėti
+                finishRankingGame();
+            } else {
+                // Rodyti kitą klasioką
+                setTimeout(() => {
+                    showNextClassmate();
+                }, 300);
+            }
+        }
+        
+        function finishRankingGame() {
+            // Įrašyti rezultatą
+            const rankingResult = {
+                sessionId: module2Data.sessionId,
+                date: new Date().toLocaleString(),
+                classmates: [...module2Data.selectedClassmates],
+                positions: [...module2Data.positions],
+                ranking: module2Data.positions.filter(p => p !== null)
+            };
+            
+            currentPlayerData.top10Rankings.push(rankingResult);
+            
+            // Išsaugoti
+            allPlayersData[currentPlayer] = currentPlayerData;
+            localStorage.setItem('classSystemData2', JSON.stringify(allPlayersData));
+            
+            // Pakeisti tekstą
+            document.querySelector('.new-ranking-instruction').innerHTML = `
+                <strong>✅ ŽAIDIMAS BAIGTAS!</strong><br>
+                Sėkmingai sudėjote visus 10 klasiokų į reitingą!<br>
+                Rezultatas išsaugotas.<br>
+                Galite kartoti šį žaidimą kiek norite kartų.
+            `;
+            
+            document.getElementById('currentClassmateName').textContent = "ŽAIDIMAS BAIGTAS!";
+            document.getElementById('currentClassmateGender').textContent = "Visos pozicijos užimtos";
+            document.getElementById('rankConfirmBtn').textContent = "🔄 Kartoti žaidimą";
+            document.getElementById('rankConfirmBtn').onclick = () => startModule2();
+            document.getElementById('rankConfirmBtn').disabled = false;
+        }
+        
+        // ====== 5. MODULIS 3: KLAUSIMŲ ŽAIDIMAS ======
+        function startModule3() {
+            switchScreen('questions-screen');
+            document.getElementById('questionsPlayerName').textContent = currentPlayer;
+            
+            // Inicializuoti duomenis
+            module3Data = {
+                selectedQuestions: [],
+                currentQuestionIndex: 0,
+                currentAnswer: null,
+                sessionAnswers: []
+            };
+            
+            // Parinkti 10 unikalių klausimų
+            const availableQuestions = [...QUESTIONS_BANK];
+            module3Data.selectedQuestions = [];
+            
+            for (let i = 0; i < 10; i++) {
+                if (availableQuestions.length === 0) break;
+                
+                const randomIndex = Math.floor(Math.random() * availableQuestions.length);
+                module3Data.selectedQuestions.push(availableQuestions[randomIndex]);
+                availableQuestions.splice(randomIndex, 1);
+            }
+            
+            showQuestion();
+        }
+        
+        function showQuestion() {
+            if (module3Data.currentQuestionIndex >= module3Data.selectedQuestions.length) {
+                // Baigti žaidimą
+                finishQuestionGame();
+                return;
+            }
+            
+            const question = module3Data.selectedQuestions[module3Data.currentQuestionIndex];
+            document.getElementById('questionText').textContent = question;
+            
+            // Parinkti 2 skirtingus klasiokus
+            const availableClassmates = ALL_CLASSMATES.filter(name => name !== currentPlayer);
+            const options = [];
+            
+            for (let i = 0; i < 2; i++) {
+                const randomIndex = Math.floor(Math.random() * availableClassmates.length);
+                options.push(availableClassmates[randomIndex]);
+                availableClassmates.splice(randomIndex, 1);
+            }
+            
+            // Rodyti atsakymų variantus
+            const container = document.getElementById('questionOptions');
+            container.innerHTML = '';
+            
+            options.forEach((option, index) => {
+                const btn = document.createElement('button');
+                btn.className = 'option-btn';
+                btn.textContent = option;
+                btn.onclick = () => selectAnswer(option, btn);
+                container.appendChild(btn);
+            });
+            
+            // Atnaujinti progresą
+            const progress = ((module3Data.currentQuestionIndex + 1) / 10) * 100;
+            document.getElementById('currentQuestionNum').textContent = module3Data.currentQuestionIndex + 1;
+            document.getElementById('questionsProgress').style.width = `${progress}%`;
+            
+            module3Data.currentAnswer = null;
+            document.getElementById('nextQuestionBtn').disabled = true;
+        }
+        
+        function selectAnswer(answer, button) {
+            document.querySelectorAll('.option-btn').forEach(btn => {
+                btn.classList.remove('selected');
+            });
+            
+            button.classList.add('selected');
+            module3Data.currentAnswer = answer;
+            document.getElementById('nextQuestionBtn').disabled = false;
+        }
+        
+        function nextQuestion() {
+            if (!module3Data.currentAnswer) return;
+            
+            // Įrašyti atsakymą į sesijos duomenis
+            const question = module3Data.selectedQuestions[module3Data.currentQuestionIndex];
+            const options = Array.from(document.querySelectorAll('.option-btn'))
+                .map(btn => btn.textContent);
+            
+            module3Data.sessionAnswers.push({
+                question: question,
+                options: options,
+                chosen: module3Data.currentAnswer
+            });
+            
+            // Perkelti į kitą klausimą
+            module3Data.currentQuestionIndex++;
+            
+            if (module3Data.currentQuestionIndex >= module3Data.selectedQuestions.length) {
+                // Visi klausimai atsakyti
+                finishQuestionGame();
+            } else {
+                showQuestion();
+            }
+        }
+        
+        function finishQuestionGame() {
+            // Išsaugoti visus šios sesijos atsakymus
+            currentPlayerData.questionAnswers.push(...module3Data.sessionAnswers);
+            
+            // Išsaugoti
+            allPlayersData[currentPlayer] = currentPlayerData;
+            localStorage.setItem('classSystemData2', JSON.stringify(allPlayersData));
+            
+            document.getElementById('questionText').textContent = 
+                '✅ Atsakėte į visus 10 klausimų! Dėkui!';
+            document.getElementById('questionOptions').innerHTML = '';
+            document.getElementById('nextQuestionBtn').textContent = '🔄 Kartoti žaidimą';
+            document.getElementById('nextQuestionBtn').onclick = () => startModule3();
+            document.getElementById('questionsProgress').style.width = '100%';
+        }
+        
+        // ====== 6. MODULIS 4: REZULTATAI ======
+        function startModule4() {
+            switchScreen('results-screen');
+            document.getElementById('resultsPlayerName').textContent = currentPlayer;
+            
+            // Rodyti visų klasiokų sąrašą
+            const container = document.getElementById('resultsGrid');
+            container.innerHTML = '';
+            
+            const sortedClassmates = [...ALL_CLASSMATES].sort((a, b) => a.localeCompare(b));
+            
+            sortedClassmates.forEach(name => {
+                const btn = document.createElement('button');
+                btn.className = 'result-classmate-btn';
+                btn.textContent = name;
+                btn.onclick = () => showClassmateResults(name);
+                container.appendChild(btn);
+            });
+            
+            // Išvalyti detalių rezultatų sritį
+            document.getElementById('detailedResults').style.display = 'none';
+            document.getElementById('detailedResults').innerHTML = '';
+        }
+        
+        function showClassmateResults(classmateName) {
+            const container = document.getElementById('detailedResults');
+            container.style.display = 'block';
+            
+            // Rasti žaidėjo duomenis
+            const playerData = allPlayersData[classmateName] || {
+                characterRatings: {},
+                top10Rankings: [],
+                questionAnswers: [],
+                stats: { avgGirls: 0, avgBoys: 0, avgAll: 0, totalRated: 0 }
+            };
+            
+            // Rodyti duomenis
+            container.innerHTML = `
+                <div style="margin-bottom: 30px;">
+                    <div style="font-size: 1.8em; color: #9C27B0; margin-bottom: 10px; font-weight: bold;">
+                        ${classmateName}
+                    </div>
+                    <div style="color: #666;">
+                        Visi duomenys apie ${classmateName}
+                    </div>
+                    <div class="stats-container">
+                        <div class="stat-box">
+                            <div class="stat-value">${playerData.top10Rankings.length || 0}</div>
+                            <div class="stat-label">TOP 10 žaidimų</div>
+                        </div>
+                        <div class="stat-box">
+                            <div class="stat-value">${Math.floor(playerData.questionAnswers.length / 10) || 0}</div>
+                            <div class="stat-label">Klausimų žaidimų</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="results-section character-section">
+                    <div class="section-title">👤 ${classmateName} charakterio įvertinimai kitiems:</div>
+                    <div style="color: #666; margin-bottom: 15px;">
+                        Kiekvienam klasiokui ${classmateName} davė šiuos įvertinimus (0-100):
+                        <br><small>Iš viso įvertinta: ${Object.keys(playerData.characterRatings).length} klasiokų</small>
+                    </div>
+                    ${showCharacterScores(playerData.characterRatings)}
+                </div>
+                
+                <div class="stats-container">
+                    <div class="stat-box">
+                        <div class="stat-value">${playerData.stats.avgGirls || 0}</div>
+                        <div class="stat-label">Mergaičių vidurkis</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="stat-value">${playerData.stats.avgBoys || 0}</div>
+                        <div class="stat-label">Berniukų vidurkis</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="stat-value">${playerData.stats.avgAll || 0}</div>
+                        <div class="stat-label">Visų vidurkis</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="stat-value">${playerData.stats.totalRated || 0}</div>
+                        <div class="stat-label">Įvertinta žmonių</div>
+                    </div>
+                </div>
+                
+                ${playerData.top10Rankings.length > 0 ? `
+                <div class="results-section ranking-section">
+                    <div class="section-title">📊 ${classmateName} TOP 10 reitingai (${playerData.top10Rankings.length} žaidimai):</div>
+                    <div style="color: #666; margin-bottom: 15px;">
+                        Kiekviename žaidime ${classmateName} sudėjo 10 atsitiktinių klasiokų į reitingą:
+                    </div>
+                    ${showTop10Rankings(playerData.top10Rankings)}
+                </div>
+                ` : ''}
+                
+                ${playerData.questionAnswers.length > 0 ? `
+                <div class="results-section questions-section">
+                    <div class="section-title">❓ ${classmateName} atsakymai į klausimus (${playerData.questionAnswers.length}):</div>
+                    <div style="color: #666; margin-bottom: 15px;">
+                        Kiekvienam klausimui ${classmateName} pasirinko vieną iš dviejų klasiokų:
+                        <br><small>Iš viso atsakyta: ${playerData.questionAnswers.length} klausimų</small>
+                    </div>
+                    <div class="questions-list">
+                        ${showQuestionAnswers(playerData.questionAnswers)}
+                    </div>
+                </div>
+                ` : ''}
+            `;
+            
+            // Scroll į rezultatų sritį
+            container.scrollIntoView({ behavior: 'smooth' });
+        }
+        
+        function showCharacterScores(ratings) {
+            if (Object.keys(ratings).length === 0) {
+                return '<div style="color: #888; text-align: center; padding: 20px;">Dar neįvertino nei vieno klasioko</div>';
+            }
+            
+            let html = '<div class="character-scores">';
+            const sortedRatings = Object.entries(ratings)
+                .sort((a, b) => b[1] - a[1]); // Rūšiuoti nuo didžiausio iki mažiausio
+            
+            sortedRatings.forEach(([name, score]) => {
+                const isBoy = KLASIOKAI.boys.includes(name);
+                const genderIcon = isBoy ? '👦' : '👧';
+                
+                html += `
+                    <div class="character-score-item">
+                        <span>${genderIcon} ${name}</span>
+                        <span style="font-weight: bold; color: ${getScoreColor(score)};">
+                            ${score}/100
+                        </span>
+                    </div>
+                `;
+            });
+            
+            html += '</div>';
+            return html;
+        }
+        
+        function showTop10Rankings(rankings) {
+            if (rankings.length === 0) {
+                return '<div style="color: #888; text-align: center; padding: 20px;">Dar nesužaidė TOP 10 reitingavimo</div>';
+            }
+            
+            let html = '';
+            rankings.forEach((ranking, index) => {
+                html += `
+                    <div style="margin-bottom: 25px; padding: 20px; background: white; border-radius: 15px; border: 1px solid #e0e0e0;">
+                        <div style="font-weight: bold; color: #2196F3; margin-bottom: 10px;">
+                            Žaidimas #${index + 1} (${ranking.date})
+                        </div>
+                        <div style="font-size: 0.9em; color: #666; margin-bottom: 15px;">
+                            Atsitiktiniai klasiokai: ${ranking.classmates.join(', ')}
+                        </div>
+                        <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px;">
+                `;
+                
+                ranking.positions.forEach((classmate, posIndex) => {
+                    if (classmate) {
+                        html += `
+                            <div style="padding: 10px; background: #E3F2FD; border-radius: 8px; text-align: center;">
+                                <div style="font-weight: bold; color: #2196F3;">${posIndex + 1} vieta</div>
+                                <div>${classmate}</div>
+                            </div>
+                        `;
+                    }
+                });
+                
+                html += `
+                        </div>
+                    </div>
+                `;
+            });
+            
+            return html;
+        }
+        
+        function showQuestionAnswers(answers) {
+            if (answers.length === 0) {
+                return '<div style="color: #888; text-align: center; padding: 20px;">Dar neatsakė į klausimus</div>';
+            }
+            
+            let html = '';
+            answers.forEach((item, index) => {
+                html += `
+                    <div class="question-item">
+                        <div class="question-q">${index + 1}. ${item.question}</div>
+                        <div style="color: #666; margin: 5px 0;">
+                            Variantai: ${item.options.join(" arba ")}
+                        </div>
+                        <div class="question-answer">
+                            Pasirinko: ${item.chosen}
+                        </div>
+                    </div>
+                `;
+            });
+            
+            return html;
+        }
+        
+        function getScoreColor(score) {
+            if (score >= 80) return '#4CAF50'; // Žalia
+            if (score >= 60) return '#FF9800'; // Oranžinė
+            return '#f44336'; // Raudona
+        }
+        
+        // ====== 7. PAGALBINĖS FUNKCIJOS ======
+        function switchScreen(screenName) {
+            document.querySelectorAll('.screen').forEach(screen => {
+                screen.classList.remove('active');
+            });
+            document.querySelector(`.${screenName}`).classList.add('active');
+        }
+        
+        // ====== 8. PALEISTI ======
+        document.addEventListener('DOMContentLoaded', function() {
+            initSelectionScreen();
+        });
+    </script>
+</body>
+</html>
